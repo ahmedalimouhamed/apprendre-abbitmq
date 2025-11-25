@@ -1,0 +1,30 @@
+services:
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: projet2-producer-consumer-rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    environment: 
+      - RABBITMQ_DEFAULT_USER=admin
+      - RABBITMQ_DEFAULT_PASS=password
+
+  producer:
+    build: .
+    container_name: projet2-producer-consumer-producer
+    command: python producer.py
+    depends_on:
+      - rabbitmq
+    environment:
+      - RABBITMQ_HOST=rabbitmq
+      
+
+  consumer:
+    build: .
+    container_name: projet2-producer-consumer-consumer
+    command: python consumer.py
+    depends_on:
+      - rabbitmq
+    environment:
+      - RABBITMQ_HOST=rabbitmq
+    

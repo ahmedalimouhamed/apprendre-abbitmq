@@ -1,0 +1,33 @@
+services:
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: projet4-rabbitmq-order-project-rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    environment:
+      RABBITMQ_DEFAULT_USER: admin
+      RABBITMQ_DEFAULT_PASS: password
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "status"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - rmq
+    
+  app:
+    build: .
+    container_name: projet4-rabbitmq-order-project-order-app
+    environment:
+      RABBITMQ_HOST: rabbitmq
+    depends_on: 
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - rmq
+  
+
+networks:
+  rmq:
+    driver: bridge

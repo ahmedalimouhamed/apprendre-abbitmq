@@ -1,0 +1,39 @@
+services:
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: logging-system-rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    environment:
+      - RABBITMQ_DEFAULT_USER=admin
+      - RABBITMQ_DEFAULT_PASS=password
+
+  app1-producer:
+    build: .
+    container_name: logging-system-app1-logs
+    command: python log_producer.py --app-name App1 --log-level info
+    depends_on:
+      - rabbitmq
+    environment:
+      - RABBITMQ_HOST=rabbitmq
+
+  app2-producer:
+    build: .
+    container_name: logging-system-app2-logs
+    command: python log_producer.py --app-name App2 --log-level error
+    depends_on:
+      - rabbitmq
+    environment:
+      - RABBITMQ_HOST=rabbitmq
+
+  log-consumer:
+    build: .
+    container_name: logging-system-consumer
+    command: python log_consumer.py
+    depends_on:
+      - rabbitmq
+    environment:
+      - RABBITMQ_HOST=rabbitmq
+    volumes:
+      - ./logs:/app/logs:z

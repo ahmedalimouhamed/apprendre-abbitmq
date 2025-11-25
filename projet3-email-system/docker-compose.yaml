@@ -1,0 +1,41 @@
+services:
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: projet3-email-system-rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    environment:
+      - RABBITMQ_DEFAULT_USER=admin
+      - RABBITMQ_DEFAULT_PASS=password
+
+  email-producer:
+    build: .
+    container_name: projet3-email-system-email-producer
+    command: python email_producer.py
+    depends_on:
+      - rabbitmq
+    environment:
+      - RABBITMQ_HOST=rabbitmq
+  
+  email-consumer-1:
+    build: .
+    container_name: projet3-email-system-email-consumer-1
+    command: python email_consumer.py
+    depends_on:
+      - rabbitmq
+    environment:
+      - RABBITMQ_HOST=rabbitmq
+      - CONSUMER_NAME=Worker-1
+
+  email-consumer-2:
+    build: .
+    container_name: projet3-email-system-email-consumer-2
+    command: python email_consumer.py
+    depends_on:
+      - rabbitmq
+    environment:
+      - RABBITMQ_HOST=rabbitmq
+      - CONSUMER_NAME=Worker-2
+    
+    
